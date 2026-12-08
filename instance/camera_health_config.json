@@ -1,0 +1,78 @@
+{
+  "CAM-86478644": {
+    "telemetry_required": true,
+    "telemetry_mode": "automatic",
+    "lens_checks": true,
+    "image_quality_checks": true,
+    "external_power_available": null,
+    "confirmed_at": "2026-10-20T16:26:42"
+  },
+  "CAM-98457": {
+    "telemetry_required": true,
+    "telemetry_mode": "manual",
+    "lens_checks": true,
+    "image_quality_checks": true,
+    "external_power_available": 1,
+    "confirmed_at": "2026-10-20T16:27:49"
+  },
+  "CAM-864786444": {
+    "telemetry_required": true,
+    "telemetry_mode": "manual",
+    "lens_checks": true,
+    "image_quality_checks": true,
+    "external_power_available": 1,
+    "confirmed_at": "2026-10-21T10:23:28"
+  },
+  "CAM-9845": {
+    "telemetry_required": false,
+    "telemetry_mode": "manual",
+    "lens_checks": true,
+    "image_quality_checks": true,
+    "external_power_available": 0,
+    "confirmed_at": "2026-10-21T10:46:45"
+  },
+  "CAM-98455": {
+    "power_source": "battery",
+    "backup_battery": "yes",
+    "battery_monitoring": "available",
+    "telemetry_mode": "automatic",
+    "telemetry_required": true,
+    "external_power_available": true,
+    "lens_checks": true,
+    "image_quality_checks": true,
+    "confirmed_at": "2026-10-21T11:26:47"
+  },
+  "CAM-984567": {
+    "power_source": "electricity",
+    "backup_battery": "no",
+    "battery_monitoring": "available",
+    "telemetry_mode": "automatic",
+    "telemetry_required": true,
+    "external_power_available": null,
+    "lens_checks": true,
+    "image_quality_checks": true,
+    "confirmed_at": "2026-10-21T12:26:24"
+  },
+  "CAM-984565": {
+    "power_source": "solar",
+    "backup_battery": "yes",
+    "battery_monitoring": "yes",
+    "telemetry_mode": "automatic",
+    "telemetry_required": true,
+    "external_power_available": true,
+    "lens_checks": true,
+    "image_quality_checks": true,
+    "confirmed_at": "2026-10-21T12:26:57"
+  },
+  "CAM-005": {
+    "power_source": "battery",
+    "backup_battery": "yes",
+    "battery_monitoring": "available",
+    "telemetry_mode": "none",
+    "telemetry_required": true,
+    "external_power_available": null,
+    "lens_checks": true,
+    "image_quality_checks": true,
+    "confirmed_at": "2026-10-21T12:35:40"
+  }
+}
