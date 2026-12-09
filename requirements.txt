@@ -1,4 +1,3 @@
-
 Flask
 python-dotenv
 mysql-connector-python
@@ -6,7 +5,9 @@ opencv-python
 Pillow
 numpy
 pandas
+scikit-learn
 pytest
+gunicorn
 torch
 torchvision
 PytorchWildlife
