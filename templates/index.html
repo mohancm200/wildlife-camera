@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,8 +10,36 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/wildsense-v2.css') }}">
 </head>
 <body>
+
+    <!-- FIRST INTERFACE: ADMIN & WORKER LOGIN GATE -->
+    <div id="ws-auth-gate" role="dialog" aria-modal="true" aria-labelledby="ws-gate-title">
+        <div class="ws-auth-box">
+            <p class="eyebrow">WILDSENSE ACCESS CONTROL</p>
+            <h2 id="ws-gate-title" style="margin:0.25rem 0 0.4rem;">WildSense Sign In</h2>
+            <p style="font-size:0.86rem;color:#bbf7d0;margin:0 0 0.75rem;">
+                Authorized Forest Admins and Field Workers only.
+            </p>
+            <div class="ws-role-tabs">
+                <button type="button" class="ws-role-tab active" data-gate-role="admin">Admin Portal</button>
+                <button type="button" class="ws-role-tab" data-gate-role="worker">Worker Portal</button>
+            </div>
+            <form id="ws-gate-login-form">
+                <div class="ws-v2-field" style="margin-bottom:0.75rem;">
+                    <label for="ws-gate-username">Username</label>
+                    <input id="ws-gate-username" type="text" placeholder="Enter username" required>
+                </div>
+                <div class="ws-v2-field" style="margin-bottom:0.9rem;">
+                    <label for="ws-gate-password">Password</label>
+                    <input id="ws-gate-password" type="password" placeholder="Enter password" required>
+                </div>
+                <button type="submit" class="ws-v2-btn" style="width:100%;padding:0.65rem;">Sign In to Dashboard</button>
+                <p id="ws-gate-error" style="color:#fca5a5;font-size:0.84rem;margin:0.6rem 0 0;"></p>
+            </form>
+        </div>
+    </div>
 
     <!-- LIVE 3D WILDLIFE BACKGROUND -->
     <div id="forest3d-background" aria-hidden="true"></div>
@@ -30,9 +57,14 @@
             <a class="active" href="#overview">◈ Overview</a>
             <a href="#cameras">▦ Camera Network</a>
             <a href="#camera-health">♥ Camera Health</a>
+            <a href="#ai-health-monitoring">✦ AI Health &amp; Alerts</a>
+            <a href="#lifecycle-maintenance">⚙ Lifecycle &amp; Warranty</a>
             <a href="#connected-camera-devices">📷 Connected Devices</a>
-            <a href="#analysis">◎ Image Analysis</a>
+            <a href="#analysis">◈ Image Analysis</a>
+            <a href="#wildlife-monitoring">🐾 Wildlife Monitoring</a>
             <a href="#history">▤ Analysis History</a>
+            <a href="#analytics-reports">📊 Analytics &amp; Reports</a>
+            <a href="#ws-admin-workspace" class="ws-admin-only" hidden>🛡 Admin Control</a>
             <a href="#reports">↗ Reports</a>
         </nav>
 
@@ -56,9 +88,17 @@
                 </p>
             </div>
 
-            <span class="system-status">
-                <span class="status-dot"></span> SYSTEM ONLINE
-            </span>
+            <div class="ws-v2-auth-bar">
+                <span class="ws-v2-badge ws-badge-ok" id="ws-auth-status">Signed in</span>
+                <button type="button" class="ws-v2-btn ws-v2-btn-secondary" id="ws-logout-btn">Sign Out</button>
+                <label style="font-size:0.82rem;color:#d1fae5;">
+                    <input type="checkbox" id="ws-auto-refresh-toggle" checked> Auto-refresh (30s)
+                </label>
+                <button type="button" class="ws-v2-btn ws-v2-btn-secondary" id="ws-manual-refresh-btn">Refresh</button>
+                <span class="system-status">
+                    <span class="status-dot"></span> SYSTEM ONLINE
+                </span>
+            </div>
         </header>
 
         <!-- HERO -->
@@ -113,6 +153,89 @@
                 <h2 id="reliability-count">—</h2>
                 <p>Average recorded score</p>
             </article>
+        </section>
+
+
+        <!-- ADMIN-ONLY WORKSPACE (HIDDEN FOR WORKERS) -->
+        <section class="panel ws-admin-only" id="ws-admin-workspace" hidden>
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">ADMIN CONTROL CENTER</p>
+                    <h2>Authorized Workers &amp; Hunter Detection</h2>
+                    <p class="muted">
+                        Register authorized forest workers with their reference photos. Any person captured on camera who is not registered is flagged as a Potential Hunter.
+                    </p>
+                </div>
+                <button type="button" id="ws-create-backup-btn" class="ws-v2-btn ws-v2-btn-secondary">Create DB Backup</button>
+            </div>
+            <p id="ws-admin-msg" style="font-size:0.85rem;color:#86efac;margin-bottom:0.75rem;"></p>
+
+            <div class="ws-v2-card" style="margin-bottom:1rem;">
+                <h4>🚨 Unregistered Person / Hunter Alerts (Admin Review)</h4>
+                <p class="muted" style="font-size:0.84rem;margin:0 0 0.65rem;">
+                    Captured photos containing people who do not match any registered worker appear here with their photo and are flagged in the Warning list.
+                </p>
+                <div id="ws-admin-hunter-alerts" class="ws-v2-grid">
+                    <p class="ws-v2-kpi-label">Checking for hunter alerts...</p>
+                </div>
+            </div>
+
+            <form id="ws-worker-form" class="ws-v2-card">
+                <h4>Register Authorized Worker Photo</h4>
+                <div class="ws-v2-form-grid">
+                    <div class="ws-v2-field">
+                        <label for="ws-worker-name">Worker Full Name</label>
+                        <input id="ws-worker-name" type="text" placeholder="e.g. Mohan Kumar" required>
+                    </div>
+                    <div class="ws-v2-field">
+                        <label for="ws-worker-badge">Badge / Employee ID</label>
+                        <input id="ws-worker-badge" type="text" placeholder="e.g. RNG-104">
+                    </div>
+                    <div class="ws-v2-field">
+                        <label for="ws-worker-role-title">Role / Designation</label>
+                        <input id="ws-worker-role-title" type="text" value="Forest Worker">
+                    </div>
+                    <div class="ws-v2-field">
+                        <label for="ws-worker-photo">Reference Photo (JPG/PNG)</label>
+                        <input id="ws-worker-photo" type="file" accept="image/jpeg,image/png" required>
+                    </div>
+                    <div class="ws-v2-field">
+                        <label for="ws-worker-username">Login Username (Optional)</label>
+                        <input id="ws-worker-username" type="text" placeholder="e.g. ranger_ravi">
+                    </div>
+                    <div class="ws-v2-field">
+                        <label for="ws-worker-password">Login Password (Min 6 chars)</label>
+                        <input id="ws-worker-password" type="password" placeholder="Assign worker password">
+                    </div>
+                </div>
+                <button type="submit" class="ws-v2-btn">Register Worker</button>
+                <span id="ws-worker-msg" style="margin-left:0.75rem;font-size:0.85rem;"></span>
+            </form>
+
+            <div id="ws-workers-list" class="ws-v2-grid"></div>
+
+            <form id="ws-create-user-form" class="ws-v2-card" style="margin-top:1rem;">
+                <h4>Create Admin / Worker Login Account</h4>
+                <div class="ws-v2-form-grid">
+                    <div class="ws-v2-field">
+                        <label for="ws-new-user-name">Username</label>
+                        <input id="ws-new-user-name" type="text" placeholder="e.g. ranger_02" required>
+                    </div>
+                    <div class="ws-v2-field">
+                        <label for="ws-new-user-pass">Password (Min 6 chars)</label>
+                        <input id="ws-new-user-pass" type="password" placeholder="Enter password" required>
+                    </div>
+                    <div class="ws-v2-field">
+                        <label for="ws-new-user-role">Role</label>
+                        <select id="ws-new-user-role">
+                            <option value="worker" selected>Worker</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="ws-v2-btn">Create Account</button>
+                <span id="ws-create-user-msg" style="margin-left:0.75rem;font-size:0.85rem;"></span>
+            </form>
         </section>
 
         <!-- CAMERA NETWORK -->
@@ -192,7 +315,7 @@
                 </div>
 
                 <!-- STEP 1: CAMERA DETAILS -->
-                <h4>Step 1 — Camera Details</h4>
+                <h4>Step 1 – Camera Details</h4>
 
                 <div class="form-grid">
                     <label>
@@ -211,7 +334,7 @@
                 </div>
 
                 <!-- STEP 2: HEALTH CONFIGURATION -->
-                <h4>Step 2 — Health Configuration</h4>
+                <h4>Step 2 – Health Configuration</h4>
 
                 <div class="form-grid">
                     <label>
@@ -288,7 +411,64 @@
                         Battery Voltage (V)
                         <input type="number" id="camera-battery-voltage"
                                name="battery_voltage" min="0"
-                               step="0.01" placeholder="Optional">
+                               step="0.01" placeholder="Auto-detected / Optional">
+                    </label>
+
+                    <label>
+                        Camera Resolution (MP)
+                        <input type="text" id="camera-megapixels"
+                               name="camera_megapixels" placeholder="Auto-detected (e.g. 0.92 MP)">
+                    </label>
+                </div>
+
+                <div class="form-actions" style="margin-top:8px;">
+                    <button type="button" id="ws-detect-hw-btn" class="secondary-btn">↻ Auto-Detect Battery &amp; Camera MP</button>
+                    <span id="ws-hw-detect-status" class="muted" style="font-size:0.82rem;margin-left:0.5rem;"></span>
+                </div>
+
+                <!-- STEP 7: LIFECYCLE & WARRANTY (ADDED WITHOUT DISTURBING EXISTING FIELDS) -->
+                <h4 style="margin-top:16px;">Step 7 – Lifecycle &amp; Warranty Details (Optional)</h4>
+
+                <div class="form-grid">
+                    <label>
+                        Manufacturer
+                        <input id="camera-manufacturer" name="manufacturer" type="text" placeholder="e.g. Bushnell">
+                    </label>
+                    <label>
+                        Model
+                        <input id="camera-model" name="model" type="text" placeholder="e.g. Core DS">
+                    </label>
+                    <label>
+                        Serial Number
+                        <input id="camera-serial-number" name="serial_number" type="text" placeholder="e.g. BS20240045">
+                    </label>
+                    <label>
+                        Year of Manufacture
+                        <input id="camera-manufacture-year" name="manufacture_year" type="number" min="2000" max="2035" placeholder="2024">
+                    </label>
+                    <label>
+                        Purchase Date
+                        <input id="camera-purchase-date" name="purchase_date" type="date">
+                    </label>
+                    <label>
+                        Warranty Duration (Years)
+                        <input id="camera-warranty-duration" name="warranty_duration_years" type="number" min="0" step="0.5" placeholder="3">
+                    </label>
+                    <label>
+                        Warranty Expiry (Auto)
+                        <input id="camera-warranty-expiry" name="warranty_expiry" type="date" readonly>
+                    </label>
+                    <label>
+                        Installation Date
+                        <input id="camera-installation-date" name="installation_date" type="date">
+                    </label>
+                    <label>
+                        Last Maintenance Date
+                        <input id="camera-last-maintenance" name="last_maintenance_date" type="date">
+                    </label>
+                    <label>
+                        Next Maintenance Date
+                        <input id="camera-next-maintenance" name="next_maintenance_date" type="date">
                     </label>
                 </div>
 
@@ -392,6 +572,70 @@
             <div id="camera-health-list" class="camera-grid">
                 Loading camera health...
             </div>
+        </section>
+
+        <!-- STEP 5 & 6: AI CAMERA HEALTH, ANOMALY DETECTION & ALERTS -->
+        <section class="panel" id="ai-health-monitoring">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">STEP 5 &amp; 6 · AI DIAGNOSTICS</p>
+                    <h2>AI Camera Health, Anomaly Detection &amp; Alerts</h2>
+                    <p class="muted">
+                        AI lens condition classification, Isolation Forest anomaly detection, predictive failure risk, and active alerts.
+                    </p>
+                </div>
+            </div>
+            <div id="ws-alerts-list" style="margin-bottom:1rem;"></div>
+            <div id="ws-ai-health-grid" class="ws-v2-grid"></div>
+        </section>
+
+        <!-- STEP 7: LIFECYCLE, WARRANTY & MAINTENANCE -->
+        <section class="panel" id="lifecycle-maintenance">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">STEP 7 · ASSET LIFECYCLE</p>
+                    <h2>Lifecycle, Warranty &amp; Maintenance</h2>
+                    <p class="muted">
+                        Track warranty expiration reminders, upcoming service schedules, and maintenance logs.
+                    </p>
+                </div>
+            </div>
+            <div id="ws-lifecycle-reminders" style="margin-bottom:1rem;"></div>
+            <form id="ws-maintenance-form" class="ws-v2-card">
+                <h4>Log Maintenance / Service Record</h4>
+                <div class="ws-v2-form-grid">
+                    <div class="ws-v2-field">
+                        <label for="ws-maint-camera-id">Camera ID</label>
+                        <input id="ws-maint-camera-id" type="text" placeholder="CAM-001" required>
+                    </div>
+                    <div class="ws-v2-field">
+                        <label for="ws-maint-date">Service Date</label>
+                        <input id="ws-maint-date" type="date" required>
+                    </div>
+                    <div class="ws-v2-field">
+                        <label for="ws-maint-type">Service Type</label>
+                        <input id="ws-maint-type" type="text" placeholder="Lens Cleaning / Battery Swap" required>
+                    </div>
+                    <div class="ws-v2-field">
+                        <label for="ws-maint-tech">Technician</label>
+                        <input id="ws-maint-tech" type="text" placeholder="Field Ranger">
+                    </div>
+                    <div class="ws-v2-field">
+                        <label for="ws-maint-cost">Cost</label>
+                        <input id="ws-maint-cost" type="number" step="0.01" placeholder="0.00">
+                    </div>
+                    <div class="ws-v2-field">
+                        <label for="ws-maint-next">Next Maintenance Due</label>
+                        <input id="ws-maint-next" type="date">
+                    </div>
+                    <div class="ws-v2-field">
+                        <label for="ws-maint-notes">Notes</label>
+                        <input id="ws-maint-notes" type="text" placeholder="Details...">
+                    </div>
+                </div>
+                <button type="submit" class="ws-v2-btn">Save Maintenance Record</button>
+                <span id="ws-maint-msg" style="margin-left:0.75rem;font-size:0.85rem;"></span>
+            </form>
         </section>
 
         <!-- CONNECTED CAMERA DEVICES -->
@@ -582,14 +826,83 @@
             </p>
 
             <label class="upload-box" for="image-upload">
-                <span class="upload-icon">↥</span>
+                <span class="upload-icon">📷</span>
                 <strong>Select a wildlife image</strong>
                 <span class="muted">JPG or PNG · Maximum 10 MB</span>
                 <input id="image-upload" type="file"
                        accept="image/jpeg,image/png">
             </label>
 
+            <div id="ws-analysis-detection-summary" class="ws-v2-card" style="grid-column:2;margin-bottom:0.85rem;display:none;"></div>
             <div id="preview-area"></div>
+            <div style="margin-top:0.85rem;">
+                <button type="button" id="ws-goto-wildlife-btn" class="ws-v2-btn">🐾 Go to Wildlife Monitoring &amp; Species ID ↗</button>
+            </div>
+        </section>
+
+        <!-- STEP 8: WILDLIFE DETECTION & MONITORING -->
+        <section class="panel" id="wildlife-monitoring">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">STEP 8 · WILDLIFE MONITORING</p>
+                    <h2>Wildlife Detection, Species &amp; Population</h2>
+                    <p class="muted">Identify animal species, count individuals in the frame, view conservation profiles, and filter sightings.</p>
+                </div>
+            </div>
+
+            <form id="ws-wildlife-identify-form" class="ws-v2-card">
+                <h4>Identify Species &amp; Population from Image</h4>
+                <div class="ws-v2-form-grid">
+                    <div class="ws-v2-field">
+                        <label for="ws-wildlife-upload">Wildlife Image (JPG/PNG)</label>
+                        <input id="ws-wildlife-upload" type="file" accept="image/jpeg,image/png" required>
+                    </div>
+                    <div class="ws-v2-field">
+                        <label for="ws-wildlife-camera-id">Camera ID (Optional)</label>
+                        <input id="ws-wildlife-camera-id" type="text" placeholder="e.g. CAM-001">
+                    </div>
+                    <div class="ws-v2-field">
+                        <label for="ws-wildlife-species-hint">Species Override / Hint (Optional)</label>
+                        <input id="ws-wildlife-species-hint" type="text" placeholder="Auto-detected if blank">
+                    </div>
+                </div>
+                <button type="submit" id="ws-wildlife-identify-btn" class="ws-v2-btn">Identify Species &amp; Population</button>
+                <div id="ws-wildlife-identify-result" style="margin-top:0.85rem;"></div>
+            </form>
+
+            <div id="ws-wildlife-species-cards" class="ws-v2-grid"></div>
+
+            <div class="ws-v2-toolbar">
+                <div class="ws-v2-form-grid" style="flex:1;margin:0;">
+                    <div class="ws-v2-field">
+                        <input id="ws-wildlife-filter-camera" type="text" placeholder="Filter by Camera ID (e.g. CAM-001)">
+                    </div>
+                    <div class="ws-v2-field">
+                        <input id="ws-wildlife-filter-species" type="text" placeholder="Filter by Species (e.g. Deer, Tiger)">
+                    </div>
+                    <div style="display:flex;align-items:center;">
+                        <button type="button" id="ws-wildlife-filter-btn" class="ws-v2-btn">Filter Sightings</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ws-v2-card ws-v2-table-wrap">
+                <table class="ws-v2-table">
+                    <thead>
+                        <tr>
+                            <th>Camera</th>
+                            <th>Species</th>
+                            <th>Scientific Name</th>
+                            <th>IUCN Status</th>
+                            <th>Confidence</th>
+                            <th>Detected At</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ws-wildlife-table-body">
+                        <tr><td colspan="6">Loading wildlife detections...</td></tr>
+                    </tbody>
+                </table>
+            </div>
         </section>
 
         <!-- ANALYSIS HISTORY -->
@@ -615,6 +928,40 @@
             </div>
         </section>
 
+        <!-- STEP 9: ANALYTICS & REPORTING -->
+        <section class="panel" id="analytics-reports">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">STEP 9 · ANALYTICS &amp; REPORTING</p>
+                    <h2>Analytics Dashboard &amp; Exports</h2>
+                    <p class="muted">Network KPIs, health distributions, species trends, and CSV/JSON exports.</p>
+                </div>
+                <div style="display:flex;gap:0.5rem;">
+                    <a class="ws-v2-btn" href="/api/reports/export?format=csv" download>Export CSV</a>
+                    <a class="ws-v2-btn ws-v2-btn-secondary" href="/api/reports/export?format=json" download>Export JSON</a>
+                </div>
+            </div>
+            <div id="ws-analytics-kpis" class="ws-v2-grid"></div>
+            <div class="ws-v2-grid">
+                <div class="ws-v2-card">
+                    <h4>Camera Health Distribution</h4>
+                    <div id="ws-chart-health-dist"></div>
+                </div>
+                <div class="ws-v2-card">
+                    <h4>Species Distribution</h4>
+                    <div id="ws-chart-species-dist"></div>
+                </div>
+                <div class="ws-v2-card">
+                    <h4>Wildlife Detections by Day</h4>
+                    <div id="ws-chart-daily-wildlife"></div>
+                </div>
+                <div class="ws-v2-card">
+                    <h4>Image Quality Trends</h4>
+                    <div id="ws-chart-quality-trends"></div>
+                </div>
+            </div>
+        </section>
+
         <!-- REPORTS -->
         <footer id="reports">
             <span>🌿 WildSense</span>
@@ -627,6 +974,7 @@
     <script src="{{ url_for('static', filename='js/page-scenes.js') }}"></script>
     <script src="{{ url_for('static', filename='js/app.js') }}"></script>
     <script src="{{ url_for('static', filename='js/history.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/wildsense-features.js') }}"></script>
 
 </body>
 </html>
