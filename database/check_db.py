@@ -1,41 +1,19 @@
-
-import os
-import sys
-
-# Add the project root to Python's import path.
-PROJECT_ROOT = os.path.dirname(
-    os.path.dirname(os.path.abspath(__file__))
-)
-sys.path.insert(0, PROJECT_ROOT)
-
-from database.db import (
-    check_database,
-    fetch_cameras,
-    fetch_recent_analyses,
-)
+from database.db import check_database, ensure_schema, fetch_cameras, fetch_recent_analyses
 
 
 def main():
-    try:
-        database_name = check_database()
-        cameras = fetch_cameras()
-        analyses = fetch_recent_analyses()
-
-        print(f"Connected to database: {database_name}")
-        print(f"Camera records: {len(cameras)}")
-        print(f"Analysis records: {len(analyses)}")
-
-        for camera in cameras:
-            print(
-                f"{camera['id']} | {camera['zone']} | "
-                f"{camera['status']}"
-            )
-
-        print("Database verification successful.")
-
-    except Exception as error:
-        print(f"Database verification failed: {error}")
-        raise SystemExit(1)
+    db_name = check_database()
+    print(f"Connected to database: {db_name}")
+    ensure_schema()
+    print("Schema verification/migration: OK")
+    cameras = fetch_cameras()
+    analyses = fetch_recent_analyses(limit=10)
+    print(f"Cameras found: {len(cameras)}")
+    for cam in cameras:
+        print(f"  - {cam['id']} ({cam['zone']}) [{cam['status']}]")
+    print(f"Recent analyses found: {len(analyses)}")
+    for row in analyses:
+        print(f"  - #{row['id']} {row['image_name']} | {row['decision']} | score={row['reliability_score']}")
 
 
 if __name__ == "__main__":
